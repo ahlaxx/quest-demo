@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUEST</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f7f2ea;--surface:#fffdf9;--surface2:#f1e9dc;--surface3:#e8ddc9;
+  --border:rgba(90,70,50,0.14);--border2:rgba(90,70,50,0.26);
+  --text:#3a3128;--muted:rgba(58,49,40,0.6);--muted2:rgba(58,49,40,0.32);
+  --accent:#8a63b8;--accent-dim:rgba(138,99,184,0.14);
+  --gold:#c98a3e;--green:#4f7d60;--coral:#c2685a;--sky:#4a7f9e;
+  --r:12px;--r2:8px;--r3:18px;
+  --font:Verdana,Geneva,'DejaVu Sans',sans-serif;
+  --mono:Verdana,Geneva,'DejaVu Sans',sans-serif;
+}
+body.theme-void{--bg:#f7f2ea;--surface:#fffdf9;--surface2:#f1e9dc;--surface3:#e8ddc9;--accent:#8a63b8;--accent-dim:rgba(138,99,184,0.14)}
+body.theme-forest{--bg:#f3ede0;--surface:rgba(255,253,248,0.88);--surface2:rgba(241,233,216,0.82);--surface3:rgba(232,221,201,0.78);--border:rgba(70,60,40,0.16);--accent:#4f7d60;--accent-dim:rgba(79,125,96,0.14);--green:#4f7d60;background-image:url('forest-bg.jpg');background-size:cover;background-position:center bottom;background-attachment:fixed}
+body.theme-cafe{--bg:#e2b98c;--surface:rgba(255,251,244,0.90);--surface2:rgba(246,235,218,0.85);--surface3:rgba(237,220,196,0.80);--border:rgba(80,55,25,0.16);--accent:#a8683e;--accent-dim:rgba(168,104,62,0.14);--gold:#a8683e;background-image:url('cafe-bg.jpg');background-size:cover;background-position:center;background-attachment:fixed}
+body.theme-ocean{--bg:#eaeee5;--surface:rgba(255,255,252,0.88);--surface2:rgba(230,236,228,0.82);--surface3:rgba(212,222,214,0.78);--border:rgba(50,70,60,0.14);--accent:#4a7f9e;--accent-dim:rgba(74,127,158,0.14);--sky:#4a7f9e;background-image:url('ocean-bg.jpg');background-size:cover;background-position:center;background-attachment:fixed}
+body.theme-nightsky{--bg:#1c2b52;--surface:rgba(255,255,255,0.92);--surface2:rgba(245,244,250,0.88);--surface3:rgba(235,233,244,0.84);--border:rgba(40,40,90,0.14);--accent:#5f70b8;--accent-dim:rgba(95,112,184,0.14);--sky:#5f70b8;background-image:url('nightsky-bg.jpg');background-size:cover;background-position:center;background-attachment:fixed}
+body.theme-light{--bg:#f5eff2;--surface:#fffbfd;--surface2:#f4e9ee;--surface3:#ecdce4;--border:rgba(80,45,65,0.12);--border2:rgba(80,45,65,0.22);--text:#3a2430;--muted:rgba(58,36,48,0.58);--muted2:rgba(58,36,48,0.28);--accent:#a8628a;--accent-dim:rgba(168,98,138,0.14);--green:#5c8a6d;--coral:#c2685a;--sky:#5a7fa3}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:13.5px;transition:background 0.4s,color 0.3s}
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--surface)}
+.logo{font-size:21px;font-weight:700;letter-spacing:0.5px}.logo em{color:var(--accent);font-style:normal}
+
+/* LAYOUT */
+.body{display:flex;flex:1;min-height:0}
+.sidebar{width:206px;flex-shrink:0;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;padding:14px 10px;gap:3px;overflow-y:auto}
+.nav-item{padding:9px 12px;border-radius:var(--r2);border:none;background:transparent;color:var(--muted);cursor:pointer;font-family:var(--font);font-size:13.5px;width:100%;text-align:left;transition:all 0.15s;letter-spacing:0.1px;white-space:nowrap}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);font-weight:700}
+.sidebar-sep{height:1px;background:var(--border);margin:8px 3px}
+.sidebar-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);padding:8px 12px 4px;font-weight:700}
+.stat-mini{padding:11px 12px;border-radius:var(--r);background:var(--surface2);margin:4px 0;display:flex;flex-direction:column;gap:7px}
+.stat-line{font-size:12.5px;color:var(--muted);line-height:1.3}
+.stat-line b{color:var(--text);font-weight:700;font-family:var(--mono)}
+.main{flex:1;min-width:0;overflow-y:auto;padding:18px}
+.panel{display:none}.panel.active{display:block}
+.page-head{margin-bottom:16px}
+.page-title{font-size:19px;font-weight:700;margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--muted);line-height:1.5;max-width:560px}
+
+/* BUTTONS */
+.btn-primary{padding:9px 18px;border-radius:var(--r);background:var(--accent);color:#fff;border:none;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.btn-primary:hover{opacity:0.88;transform:scale(0.98)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{padding:8px 14px;border-radius:var(--r);background:transparent;color:var(--muted);border:1px solid var(--border);font-family:var(--font);font-size:14px;cursor:pointer;transition:all 0.15s}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+.btn-sm{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:var(--font);transition:all 0.15s}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+.btn-sm.danger:hover{border-color:var(--coral);color:var(--coral)}
+
+/* ===== CHECK-IN ===== */
+.ci-wrap{max-width:560px}
+.ci-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:20px;margin-bottom:12px}
+.ci-title{font-size:16px;font-weight:700;margin-bottom:3px}
+.ci-sub{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.ci-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.ci-grid2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.energy-skip-note{font-size:12px;color:var(--muted);margin-top:10px;font-style:italic}
+#energy-card.dimmed{opacity:0.4;pointer-events:none}
+.ci-opt{padding:13px 8px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;text-align:center;transition:all 0.2s;font-family:var(--font)}
+.ci-opt:hover{border-color:var(--border2)}
+.ci-opt.selected{border-color:var(--accent);background:var(--accent-dim)}
+.ci-opt .co-lb{font-size:13.5px;font-weight:700}
+.ci-opt .co-sb{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.3}
+
+.strategy-card{background:var(--accent-dim);border:1px solid rgba(138,99,184,0.28);border-radius:var(--r);padding:16px;margin-top:10px;display:none}
+.strategy-card.visible{display:block}
+.strategy-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700;margin-bottom:10px}
+.strategy-title{font-size:17px;font-weight:700;margin-bottom:10px}
+.ss-bullets{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.ss-bullet{display:flex;align-items:flex-start;gap:7px;font-size:13.5px;color:var(--text);line-height:1.4}
+.ss-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.ss-body{font-size:13px;color:var(--muted);line-height:1.6}
+.strategy-details{margin-top:8px;padding-top:8px;border-top:1px solid rgba(138,99,184,0.22)}
+.strategy-details-toggle{background:none;border:none;color:var(--accent);font-size:11.5px;font-weight:700;cursor:pointer;padding:2px 0;font-family:var(--font)}
+.strategy-details-toggle:hover{text-decoration:underline}
+.dodont{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px}
+.dd-box{padding:8px 10px;border-radius:var(--r2);font-size:12.5px;line-height:1.5}
+.dd-do{background:rgba(79,125,96,0.10);border:1px solid rgba(79,125,96,0.3)}
+.dd-dont{background:rgba(194,104,90,0.10);border:1px solid rgba(194,104,90,0.3)}
+.dd-lb{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.dd-do .dd-lb{color:var(--green)}.dd-dont .dd-lb{color:var(--coral)}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.mini-chip{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--muted)}
+.mini-chip.hot{background:rgba(138,99,184,0.16);color:var(--accent);font-weight:700}
+
+/* ===== QUESTS ===== */
+.add-quest-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:14px;margin-bottom:14px}
+.add-row{display:flex;gap:8px}
+.add-input{flex:1;padding:9px 12px;border-radius:var(--r2);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:14px}
+.add-input:focus{outline:none;border-color:var(--accent)}
+
+.quest-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:11px 13px;margin-bottom:8px;transition:all 0.2s}
+.quest-card:hover{border-color:var(--border2)}
+.quest-card.done-q{opacity:0.42}
+.quest-card.done-q .qname{text-decoration:line-through}
+.quest-top{display:flex;align-items:flex-start;gap:9px}
+.quest-check{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;margin-top:1px;font-size:13px;color:#fff}
+.quest-check.checked{background:var(--green);border-color:var(--green)}
+.qname{flex:1;font-size:15px;line-height:1.4;font-weight:600}
+.pin-toggle{display:flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:4px 10px;cursor:pointer;color:var(--muted);font-size:10.5px;font-family:var(--font);font-weight:700;flex-shrink:0;transition:all 0.15s;margin-top:1px}
+.pin-toggle svg{fill:currentColor;flex-shrink:0}
+.pin-toggle:hover{border-color:var(--border2);color:var(--text)}
+.pin-toggle.pinned{background:rgba(201,138,62,0.16);border-color:var(--gold);color:var(--gold)}
+.quest-delete-x{background:none;border:none;color:var(--muted2);font-size:15px;cursor:pointer;padding:2px 4px;opacity:0;transition:opacity 0.15s,color 0.15s;flex-shrink:0;line-height:1;font-family:var(--font)}
+.quest-card:hover .quest-delete-x,.quest-card:focus-within .quest-delete-x{opacity:1}
+.quest-delete-x:hover{color:var(--coral)}
+.editable-text{cursor:text;border-bottom:1px dashed transparent;transition:border-color 0.15s}
+.editable-text:hover{border-bottom-color:var(--border2)}
+.inline-edit-input{font-family:var(--font);font-size:inherit;color:var(--text);background:var(--surface2);border:1px solid var(--accent);border-radius:5px;padding:2px 6px;width:100%}
+.qname-edit{flex:1;font-size:15px;font-weight:600}
+.quest-steps{margin:8px 0 2px 28px;display:flex;flex-direction:column;gap:5px}
+.q-step{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);border-radius:6px;padding:2px 2px;transition:background 0.15s,opacity 0.15s}
+.q-step.done{text-decoration:line-through;opacity:.55}
+.q-step-check{width:13px;height:13px;border-radius:4px;border:1.3px solid var(--border2);flex-shrink:0;cursor:pointer}
+.q-step-check.checked{background:var(--accent);border-color:var(--accent)}
+.q-step-handle{cursor:grab;color:var(--muted2);display:flex;align-items:center;flex-shrink:0;opacity:0;transition:opacity 0.15s;touch-action:none}
+.q-step:hover .q-step-handle,.q-step:focus-within .q-step-handle{opacity:1}
+.q-step-handle:active{cursor:grabbing}
+.q-step-handle-spacer{width:12px;flex-shrink:0}
+.q-step-btn{width:20px;height:20px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:var(--muted2);padding:0;border-radius:4px;font-family:var(--font);font-size:12px;flex-shrink:0;margin-left:auto;opacity:0;transition:opacity 0.15s}
+.q-step:hover .q-step-btn,.q-step:focus-within .q-step-btn{opacity:1}
+.q-step-btn:hover{color:var(--text);background:var(--surface3)}
+.q-step-btn.danger:hover{color:var(--coral)}
+.q-step.dragging{opacity:0.35}
+.q-step.drag-over{background:var(--accent-dim);box-shadow:inset 0 2px 0 var(--accent)}
+.blank-subtask-row{margin-top:2px;cursor:text}
+.blank-subtask-input{width:100%;border:none;border-bottom:1px dashed var(--border2);background:transparent;color:var(--text);font-family:var(--font);font-size:13px;padding:3px 2px;transition:border-color 0.15s}
+.blank-subtask-input:focus{outline:none;border-bottom-color:var(--accent)}
+.blank-subtask-input::placeholder{color:var(--muted2)}
+.quest-actions{display:flex;gap:5px;margin-top:8px;margin-left:28px}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px;line-height:1.6}
+
+/* ===== FOCUS ===== */
+.focus-layout{display:grid;grid-template-columns:1fr 290px;gap:14px}
+.strategy-preview-box{margin-bottom:14px}
+.focus-task-picker{margin-bottom:14px}
+.select-plain{width:100%;padding:9px 12px;border-radius:var(--r2);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:14px}
+.sprint-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:22px;text-align:center;transition:border-color .3s}
+.sprint-box.is-running{border-color:var(--accent);box-shadow:0 0 40px rgba(138,99,184,0.14)}
+.sprint-tag{font-size:12px;color:var(--muted);margin-bottom:4px}
+.ring-wrap{position:relative;width:150px;height:150px;margin:8px auto 12px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--surface3);stroke-width:8}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .3s linear}
+.ring-fill.break-fill{stroke:var(--green)}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-time{font-size:29px;font-weight:700;font-family:var(--mono);color:var(--accent);cursor:pointer;border-bottom:1px dashed transparent}
+.ring-time:hover{border-bottom-color:var(--accent)}
+.ring-time-input{width:82px;text-align:center;font-size:24px;font-weight:700;font-family:var(--mono);color:var(--accent);background:var(--surface2);border:1px solid var(--accent);border-radius:6px;padding:2px 4px}
+.timer-hint{font-size:11px;color:var(--muted2);margin-top:-4px;margin-bottom:10px}
+.ring-of{font-size:10px;color:var(--muted);margin-top:2px}
+.sprint-msg{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px;min-height:18px}
+.sprint-btn-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.timer-controls{display:flex;gap:14px;justify-content:center;align-items:center}
+.icon-btn-timer{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;flex-shrink:0}
+.icon-btn-timer.primary{background:var(--accent);color:#fff;border:none}
+.icon-btn-timer.primary:hover{opacity:0.88;transform:scale(0.96)}
+.icon-btn-timer.secondary{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.icon-btn-timer.secondary:hover{color:var(--text);border-color:var(--border2)}
+.mode-toggle{display:inline-flex;gap:3px;padding:3px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);margin-bottom:10px}
+.mode-btn{padding:5px 16px;border-radius:99px;border:none;background:transparent;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.mode-btn:hover{color:var(--text)}
+.mode-btn.active{background:var(--accent);color:#fff}
+.skip-break-link{display:block;margin:10px auto 0;background:none;border:none;color:var(--muted);font-size:11.5px;text-decoration:underline;cursor:pointer;font-family:var(--font)}
+.skip-break-link:hover{color:var(--text)}
+.incentive-box{margin-top:6px}
+.incentive-box input{width:100%;padding:9px 12px;border-radius:var(--r2);background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:14px;margin-bottom:10px}
+
+/* Environment / boost accordion (focus right column) */
+.focus-right{display:flex;flex-direction:column;gap:10px}
+.active-task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:16px;margin-top:14px}
+.active-task-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.active-task-check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:#fff}
+.active-task-check.checked{background:var(--green);border-color:var(--green)}
+.active-task-name{flex:1;font-size:16px;font-weight:700}
+.active-task-empty{text-align:center;padding:24px 10px;color:var(--muted);font-size:13px;line-height:1.6}
+.acc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.acc-head{display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;user-select:none;transition:background 0.15s}
+.acc-head:hover{background:var(--surface2)}
+.acc-title{font-size:13px;font-weight:700;flex:1}
+.acc-sum{font-size:11.5px;color:var(--muted);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-chev{font-size:11px;color:var(--muted);transition:transform 0.2s;flex-shrink:0}
+.acc-card.open .acc-chev{transform:rotate(180deg)}
+.acc-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+.acc-card.open .acc-body{display:block}
+.acc-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:10px 0 5px}
+.acc-select{width:100%;background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2);padding:8px 10px;color:var(--text);font-family:var(--font);font-size:13.5px;cursor:pointer}
+.acc-select:focus{outline:none;border-color:var(--accent)}
+.sound-play-btn{background:var(--surface3);border:1px solid var(--border);border-radius:var(--r2);color:var(--text);cursor:pointer;font-size:13px;padding:0 14px;font-family:var(--font);min-width:52px;transition:background 0.15s}
+.sound-play-btn:hover{border-color:var(--accent);color:var(--accent)}
+.env-remember-btn{margin-top:10px;width:100%;padding:6px;border-radius:var(--r2);border:1px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--font);font-size:12px;cursor:pointer}
+
+/* ===== REWARDS ===== */
+.rewards-wrap{max-width:520px}
+.reward-progress-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:18px;margin-bottom:14px}
+.rp-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.rp-track{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.rp-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--coral));border-radius:99px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.every-n-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+.every-n-row input{width:56px;padding:6px 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--mono);text-align:center}
+.reward-pool-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r3);padding:16px}
+.reward-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.reward-item:last-child{border-bottom:none}
+.ri-text{flex:1;font-size:14px}
+.reward-add-row{display:flex;gap:8px;margin-top:10px}
+
+/* ===== SETTINGS ===== */
+.settings-wrap{max-width:600px}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.set-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.set-title{font-size:13px;font-weight:700;margin-bottom:10px}
+.set-body{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme-swatch{padding:8px 4px;border-radius:var(--r2);border:1.5px solid var(--border);cursor:pointer;text-align:center;font-size:12px;transition:all 0.15s}
+.theme-swatch:hover,.theme-swatch.active{border-color:var(--accent)}
+.theme-dot{width:16px;height:16px;border-radius:50%;margin:0 auto 4px}
+
+/* MODAL / OVERLAY */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(50,38,32,0.5);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeInOvr 0.25s ease}
+@keyframes fadeInOvr{from{opacity:0}to{opacity:1}}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:26px 24px;max-width:420px;width:100%;text-align:center;animation:slideUp 0.3s cubic-bezier(.34,1.4,.64,1)}
+@keyframes slideUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.nest-title{font-size:19px;font-weight:700;margin-bottom:8px}
+.nest-body{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:18px}
+
+/* ===== ONBOARDING: center welcome modal ===== */
+.onboard-overlay{position:fixed;inset:0;z-index:600;background:rgba(50,38,32,0.55);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeInOvr 0.3s ease}
+.onboard-box{position:relative;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:30px;max-width:440px;width:100%;text-align:center;animation:slideUp 0.4s cubic-bezier(.34,1.4,.64,1)}
+.onboard-h{font-size:23px;font-weight:700;margin-bottom:12px}
+.onboard-h em{color:var(--accent);font-style:normal}
+.onboard-p{font-size:14.5px;color:var(--muted);line-height:1.65;margin-bottom:22px}
+.onboard-btn{width:100%;padding:12px;border-radius:var(--r);background:var(--accent);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer;transition:all 0.15s}
+.onboard-btn:hover{opacity:0.88}
+
+/* ===== ONBOARDING TOUR (sidebar spotlight, side popups) ===== */
+.spotlight-btn{width:100%;padding:7px;border-radius:6px;background:var(--accent);color:#fff;border:none;font-family:var(--font);font-size:12.5px;font-weight:700;cursor:pointer}
+.spotlight-btn:hover{opacity:0.88}
+
+/* Spotlight tooltip, points at a sidebar nav item with a playful spiral arrow */
+@keyframes slideInTip{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+.spotlight-tip{position:fixed;z-index:650;background:var(--surface);border:1px solid var(--accent);border-radius:var(--r);padding:14px 30px 14px 16px;max-width:250px;box-shadow:0 10px 30px rgba(50,38,32,0.28);display:none;animation:slideInTip 0.4s ease}
+.spiral-arrow-wrap{position:absolute;left:-38px;top:8px;width:34px;height:34px;pointer-events:none}
+.spiral-arrow-wrap svg{width:100%;height:100%;display:block}
+.spotlight-close{position:absolute;top:6px;right:8px;background:none;border:none;color:var(--muted);font-size:15px;cursor:pointer;line-height:1;padding:2px 4px}
+.spotlight-close:hover{color:var(--text)}
+.spotlight-eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);font-weight:700;margin-bottom:6px}
+.spotlight-h{font-size:15px;font-weight:700;margin-bottom:6px}
+.spotlight-p{font-size:12.5px;color:var(--muted);line-height:1.55;margin-bottom:10px}
+.reminder-tip{max-width:230px}
+
+/* TOAST + CELEBRATE */
+#toast{position:fixed;bottom:16px;right:16px;background:var(--surface2);border:1px solid var(--accent);color:var(--text);padding:10px 15px;border-radius:var(--r);font-size:14px;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:999;max-width:280px;line-height:1.4}
+#toast.show{opacity:1}
+#celebrate-layer{position:fixed;inset:0;pointer-events:none;z-index:900;overflow:hidden}
+.confetti-piece{position:absolute;top:-20px;width:8px;height:8px;border-radius:2px;animation:confettiFall 1.5s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(360deg);opacity:0}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+@media(max-width:760px){.sidebar{display:none}.focus-layout{grid-template-columns:1fr}.settings-grid{grid-template-columns:1fr}}
+
+/* Photo theme glassmorphism */
+body.theme-forest .topbar,body.theme-ocean .topbar,body.theme-cafe .topbar,body.theme-nightsky .topbar,
+body.theme-forest .sidebar,body.theme-ocean .sidebar,body.theme-cafe .sidebar,body.theme-nightsky .sidebar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.theme-forest .ci-card,body.theme-ocean .ci-card,body.theme-cafe .ci-card,body.theme-nightsky .ci-card,
+body.theme-forest .add-quest-card,body.theme-ocean .add-quest-card,body.theme-cafe .add-quest-card,body.theme-nightsky .add-quest-card,
+body.theme-forest .quest-card,body.theme-ocean .quest-card,body.theme-cafe .quest-card,body.theme-nightsky .quest-card,
+body.theme-forest .sprint-box,body.theme-ocean .sprint-box,body.theme-cafe .sprint-box,body.theme-nightsky .sprint-box,
+body.theme-forest .acc-card,body.theme-ocean .acc-card,body.theme-cafe .acc-card,body.theme-nightsky .acc-card,
+body.theme-forest .reward-progress-card,body.theme-ocean .reward-progress-card,body.theme-cafe .reward-progress-card,body.theme-nightsky .reward-progress-card,
+body.theme-forest .reward-pool-card,body.theme-ocean .reward-pool-card,body.theme-cafe .reward-pool-card,body.theme-nightsky .reward-pool-card,
+body.theme-forest .set-card,body.theme-ocean .set-card,body.theme-cafe .set-card,body.theme-nightsky .set-card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+</style>
+</head>
+<body class="theme-void">
+<div id="app">
+
+<div class="topbar">
+  <div class="logo"><em>QUEST</em></div>
+</div>
+
+<div class="body">
+<nav class="sidebar">
+  <button class="nav-item" id="nav-quests" onclick="navTo('quests')">Your Quests</button>
+  <button class="nav-item" id="nav-checkin" onclick="navTo('checkin')">Strategy HQ</button>
+  <button class="nav-item" id="nav-focus" onclick="navTo('focus')">The Focus Arena</button>
+  <button class="nav-item" id="nav-rewards" onclick="navTo('rewards')">Rewards!</button>
+  <div class="sidebar-sep"></div>
+  <button class="nav-item" id="nav-settings" onclick="navTo('settings')">Settings</button>
+  <div class="sidebar-sep"></div>
+  <div class="sidebar-label">Today</div>
+  <div class="stat-mini">
+    <div class="stat-line">Quests done <b id="s-done">0</b></div>
+    <div class="stat-line">Strategy <b id="s-strategy">Not set</b></div>
+  </div>
+</nav>
+
+<div class="main" id="main">
+
+<!-- ===== CHECK-IN ===== -->
+<div class="panel active" id="panel-checkin">
+  <div class="ci-wrap">
+    <div class="page-head">
+      <div class="page-title">Strategy HQ</div>
+      <div class="page-sub">No wrong answers. This tells Quest which strategy will actually work for you right now.</div>
+    </div>
+
+    <div class="ci-card" id="energy-card">
+      <div class="ci-title">How much energy do you have right now?</div>
+      <div class="ci-grid3">
+        <div class="ci-opt" data-group="energy" data-val="low" onclick="selectCI(this)">
+          <div class="co-lb">Low</div><div class="co-sb">Heavy, foggy, want to lie down</div>
+        </div>
+        <div class="ci-opt" data-group="energy" data-val="mid" onclick="selectCI(this)">
+          <div class="co-lb">Medium</div><div class="co-sb">Not buzzing, not tired</div>
+        </div>
+        <div class="ci-opt" data-group="energy" data-val="high" onclick="selectCI(this)">
+          <div class="co-lb">High</div><div class="co-sb">Switched on, ready to move</div>
+        </div>
+      </div>
+      <div class="energy-skip-note" id="energy-skip-note" style="display:none">Locked-In does not depend on energy, this card is skipped.</div>
+    </div>
+
+    <div class="ci-card">
+      <div class="ci-title">What is your brain state?</div>
+      <div class="ci-grid2">
+        <div class="ci-opt" data-group="brain" data-val="overwhelmed" onclick="selectCI(this)">
+          <div class="co-lb">Overwhelmed</div><div class="co-sb">Too much at once, do not know where to start</div>
+        </div>
+        <div class="ci-opt" data-group="brain" data-val="distracted" onclick="selectCI(this)">
+          <div class="co-lb">Distracted</div><div class="co-sb">Can focus, but keep drifting off</div>
+        </div>
+        <div class="ci-opt" data-group="brain" data-val="bored" onclick="selectCI(this)">
+          <div class="co-lb">Bored</div><div class="co-sb">Nothing feels interesting enough to start</div>
+        </div>
+        <div class="ci-opt" data-group="brain" data-val="lockedin" onclick="selectCI(this)">
+          <div class="co-lb">Locked-In</div><div class="co-sb">Ready to go all in on the one thing that matters most</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="strategy-card" id="strategy-card">
+      <div class="strategy-label">Your adaptive strategy for right now</div>
+      <div id="strategy-content"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:14px">
+      <button class="btn-primary" onclick="applyCheckin()">Lock in my strategy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUESTS ===== -->
+<div class="panel" id="panel-quests">
+  <div class="page-head">
+    <div class="page-title">Your Quests</div>
+    <div class="page-sub">Add a task and Quest will break it into a first small step, under two minutes, every time.</div>
+  </div>
+
+  <div class="add-quest-card">
+    <div class="add-row">
+      <input class="add-input" id="new-quest-input" placeholder="What do you need to do?" onkeydown="if(event.key==='Enter')addQuest()">
+      <button class="btn-primary" onclick="addQuest()">Add</button>
+    </div>
+  </div>
+
+  <div id="quest-list"></div>
+</div>
+
+<!-- ===== FOCUS ===== -->
+<div class="panel" id="panel-focus">
+  <div class="page-head">
+    <div class="page-title">The Focus Arena</div>
+    <div class="page-sub">Runs the sprint sequence from your locked-in strategy, with your environment set up alongside it.</div>
+  </div>
+
+  <div class="focus-layout">
+    <div>
+      <div class="sprint-box" id="sprint-box"></div>
+
+      <div class="focus-task-picker">
+        <label style="font-size:12px;color:var(--muted);display:block;margin-bottom:6px">Focusing on</label>
+        <select class="select-plain" id="focus-task-select" onchange="setFocusTask(this.value)"></select>
+      </div>
+
+      <div class="active-task-card" id="focus-active-task"></div>
+    </div>
+
+    <div class="focus-right">
+      <div class="acc-card" id="acc-env">
+        <div class="acc-head" onclick="toggleAcc('acc-env')">
+          <span class="acc-title">Environment</span>
+          <span class="acc-sum" id="env-summary">lofi</span>
+          <span class="acc-chev">v</span>
+        </div>
+        <div class="acc-body">
+          <div class="acc-label">Sound</div>
+          <div style="display:flex;gap:6px;align-items:stretch">
+            <select class="acc-select" id="sound-select" onchange="setSound(this.value)" style="flex:1">
+              <option value="lofi">Lofi music</option>
+              <option value="brown">Brown noise</option>
+              <option value="rain">Rain</option>
+              <option value="jazz">Jazz</option>
+              <option value="binaural">Binaural 40hz</option>
+              <option value="cafe">Cafe hum</option>
+              <option value="off">Silence</option>
+            </select>
+            <button class="sound-play-btn" id="sound-play-btn" onclick="togglePlaySound()" title="Play">Play</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px" id="env-why"></div>
+          <div class="acc-label">Theme</div>
+          <select class="acc-select" id="theme-select" onchange="setThemeQ(this.value, null)">
+            <option value="void">Void</option>
+            <option value="forest">Forest</option>
+            <option value="ocean">Ocean</option>
+            <option value="cafe">Cafe</option>
+            <option value="nightsky">Night sky</option>
+            <option value="light">Light</option>
+          </select>
+          <button class="env-remember-btn" onclick="saveEnvPref()">Remember this for next time</button>
+        </div>
+      </div>
+
+      <div class="acc-card" id="acc-boost">
+        <div class="acc-head" onclick="toggleAcc('acc-boost')">
+          <span class="acc-title" id="boost-title">Boost</span>
+          <span class="acc-sum" id="boost-summary"></span>
+          <span class="acc-chev">v</span>
+        </div>
+        <div class="acc-body">
+          <div id="boost-content"></div>
+        </div>
+      </div>
+
+      <div class="strategy-preview-box" id="focus-strategy-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REWARDS ===== -->
+<div class="panel" id="panel-rewards">
+  <div class="rewards-wrap">
+    <div class="page-head">
+      <div class="page-title">Rewards!</div>
+      <div class="page-sub">Short-term incentives, unlocked after a set number of quests. No leveling system yet, just a reason to celebrate.</div>
+    </div>
+
+    <div class="reward-progress-card">
+      <div class="rp-label"><span>Progress to next reward</span><span id="rp-count">0 / 3</span></div>
+      <div class="rp-track"><div class="rp-fill" id="rp-fill" style="width:0%"></div></div>
+      <div class="every-n-row">
+        Celebrate every <input type="number" min="1" max="20" id="reward-every-input" value="3" oninput="updateRewardEvery(this.value)"> quests
+      </div>
+    </div>
+
+    <div class="reward-pool-card">
+      <div class="set-title" style="margin-bottom:12px">Your incentive list</div>
+      <div id="reward-pool-list"></div>
+      <div class="reward-add-row">
+        <input class="add-input" id="new-reward-input" placeholder="e.g. grab a snack, ten minute walk" onkeydown="if(event.key==='Enter')addRewardItem()">
+        <button class="btn-ghost" onclick="addRewardItem()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="panel" id="panel-settings">
+  <div class="page-head">
+    <div class="page-title">Settings</div>
+  </div>
+  <div class="settings-wrap">
+    <div class="settings-grid">
+      <div class="set-card" style="grid-column:1/-1">
+        <div class="set-title">Theme and environment</div>
+        <div class="set-body">Forest, Ocean, Cafe, and Night sky use your own background photos, placed as forest-bg.jpg, ocean-bg.jpg, cafe-bg.jpg, and nightsky-bg.jpg next to this HTML file. Colors are tuned per theme for a soft, legible look against each one.</div>
+        <div class="theme-grid" id="settings-theme-grid"></div>
+      </div>
+      <div class="set-card" style="grid-column:1/-1">
+        <div class="set-title">Data</div>
+        <div class="set-body">Everything lives in this session only, nothing is saved to a server yet. Resetting clears your quests and reward progress.</div>
+        <button class="btn-sm danger" onclick="resetAllData()">Reset all data</button>
+      </div>
+      <div class="set-card" style="grid-column:1/-1">
+        <div class="set-title">Guided tour</div>
+        <div class="set-body">Replay the walkthrough of how Quest is set up.</div>
+        <button class="btn-ghost" onclick="showWelcome()">Replay guided tour</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /body -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+<div id="celebrate-layer"></div>
+<div id="modal-root"></div>
+
+<!-- ===== ONBOARDING: center welcome modal ===== -->
+<div class="onboard-overlay" id="onboard-overlay" style="display:none">
+  <div class="onboard-box">
+    <div class="onboard-h">Welcome to <em>QUEST</em></div>
+    <div class="onboard-p">Quest is a productivity system built for the ADHD brain. It creates the structure you need to start tasks, stay focused, and actually finish things.</div>
+    <button class="onboard-btn" onclick="closeWelcome()">Continue</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING TOUR (sidebar spotlight, 4 side popups) ===== -->
+<div class="spotlight-tip" id="tour-spotlight">
+  <div class="spiral-arrow-wrap">
+    <svg viewBox="0 0 50 50" fill="none"><path d="M6 8 C -2 20, 8 34, 22 30 C 34 27, 30 14, 20 16 C 13 17.5, 14 26, 22 27" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 21 L22 27 L27 20" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <button class="spotlight-close" onclick="skipTour()">x</button>
+  <div class="spotlight-eyebrow" id="tour-eyebrow"></div>
+  <div class="spotlight-h" id="tour-h"></div>
+  <div class="spotlight-p" id="tour-p"></div>
+  <button class="spotlight-btn" id="tour-btn" onclick="tourNext()"></button>
+</div>
+
+<!-- Sticky check-in helper, appears once the first quest is written and check-in is still open -->
+<div class="spotlight-tip reminder-tip" id="checkin-helper" style="display:none">
+  <div class="spiral-arrow-wrap">
+    <svg viewBox="0 0 50 50" fill="none"><path d="M6 8 C -2 20, 8 34, 22 30 C 34 27, 30 14, 20 16 C 13 17.5, 14 26, 22 27" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/><path d="M16 21 L22 27 L27 20" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <button class="spotlight-close" onclick="dismissCheckinHelper()">x</button>
+  <div class="spotlight-p" style="margin:0">Once you have written down your quests, check in here to come up with a strategy.</div>
+</div>
+
+<script>
+// ============================================================
+// CONSTANTS
+// ============================================================
+const ICON_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const ICON_PAUSE='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>';
+const ICON_RESTART='<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 5V2L7 6l5 4V7c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 13c0-4.42-3.58-8-8-8zm-6 8c0-1.01.25-1.97.7-2.8L5.24 8.74A7.93 7.93 0 0 0 4 13c0 4.42 3.58 8 8 8v3l5-4-5-4v3c-3.31 0-6-2.69-6-6z"/></svg>';
+// Adaptive strategy matrix, energy (low/mid/high) x brain state (overwhelmed/distracted/bored).
+const STRATEGY_MATRIX={
+  distracted_low:{
+    title:'Quiet the noise, ease in',
+    steps:['Remove all distractions from view.','Break the task into the first 3 starting steps, each under 2 minutes.','Do those steps for a 5 minute sprint.'],
+    beforeTask:{do:'Listen to an upbeat song, dance, take a fast walk in sunlight, or do some light stretching.',dont:'Check social media or read the news.'},
+    timerMode:'progressive3',timers:[5,7,10],
+  },
+  distracted_mid:{
+    title:'Shift the scene, then start',
+    steps:['Change your location.','Play background music.','Break the task into the first 3 starting steps, each under 2 minutes.','Do those steps for a 5 minute sprint.'],
+    beforeTask:null,
+    timerMode:'progressive3',timers:[5,7,10],
+  },
+  distracted_high:{
+    title:'Channel the energy',
+    steps:['Change your location.','Play background music.','Challenge: how much can you finish in 5 minutes.'],
+    beforeTask:null,
+    timerMode:'progressive3',timers:[5,7,10],challengeFraming:true,
+  },
+  overwhelmed_low:{
+    title:'Shrink the world down',
+    steps:['Break the task into the first 3 starting steps, each under 2 minutes.','Mask or hide every other task from view.','Focus only on finishing these three.'],
+    beforeTask:{do:'Listen to an upbeat song, dance, take a fast walk in sunlight, or do some light stretching.',dont:'Check social media or read the news.'},
+    timerMode:'singleLoop',timers:[5],
+    afterStepsLabel:'Once the three steps are done, run a 5 minute timer, then break or keep going.',
+  },
+  overwhelmed_mid:{
+    title:'Shrink the world down',
+    steps:['Break the task into the first 3 starting steps, each under 2 minutes.','Mask or hide every other task from view.','Focus only on finishing these three.'],
+    beforeTask:null,
+    timerMode:'singleLoop',timers:[10],
+    afterStepsLabel:'Once the three steps are done, run a 10 minute timer, then break or keep going.',
+  },
+  overwhelmed_high:{
+    title:'Messy beats perfect',
+    steps:['Emphasize doing a messy step over a perfect one.','Break the task into 3 starting steps, each under 2 minutes.','Focus only on finishing these three.','Pick a reward to look forward to after.'],
+    beforeTask:null,
+    timerMode:'singleLoop',timers:[5],
+    afterStepsLabel:'Once the three steps are done, run a 5 minute timer, then break or keep going.',
+  },
+  bored_low:{
+    title:'Reward first, then a small push',
+    steps:['Pick an incentive reward before you start.','Work for 5 minutes.','Take a break, and celebrate the 5 minutes.'],
+    beforeTask:null,
+    timerMode:'incentiveThenTimer',timers:[5],
+  },
+  bored_mid:{
+    title:'Race the clock',
+    steps:['Set a visual countdown for 15 minutes.','Do a speed work challenge.','Play music, and gamify it.'],
+    beforeTask:null,
+    timerMode:'countdownChallenge',timers:[15],gamify:true,
+  },
+  bored_high:{
+    title:'Beat the timer',
+    steps:['See how fast you can finish, try to beat a 10 minute timer.','Do a speed work challenge.','Play music, and gamify it.'],
+    beforeTask:null,
+    timerMode:'countdownChallenge',timers:[10],gamify:true,challengeFraming:true,
+  },
+  lockedin:{
+    title:'Lock in on what matters',
+    steps:['Pick the one task that matters most today, pinned tasks come first.','Clear everything else from view.','Set a 30 minute timer and go all in.'],
+    beforeTask:null,
+    timerMode:'singleLoop',timers:[30],
+    afterStepsLabel:'Run a 30 minute timer, then break or keep going.',
+  },
+};
+const ENERGY_LABEL={low:'Low',mid:'Medium',high:'High'};
+const BRAIN_LABEL={overwhelmed:'Overwhelmed',distracted:'Distracted',bored:'Bored',lockedin:'Locked-In'};
+const THEMES=[
+  {id:'void',label:'Cream',dot:'#f7f2ea'},
+  {id:'forest',label:'Forest',dot:'linear-gradient(135deg,#f3ede0,#4f7d60)'},
+  {id:'ocean',label:'Ocean',dot:'linear-gradient(135deg,#eaeee5,#4a7f9e)'},
+  {id:'cafe',label:'Cafe',dot:'linear-gradient(135deg,#fdf3e7,#a8683e)'},
+  {id:'nightsky',label:'Night sky',dot:'linear-gradient(135deg,#ffffff,#1c2b52)'},
+  {id:'light',label:'Blush',dot:'#f5eff2'},
+];
+const DEFAULT_SUBTASKS=[
+  'Take 5 min to write down the first 3 things you need to do',
+  'Check your emails',
+  'Get started on the first small task',
+];
+
+// Audio references local files in Audios/, next to this HTML file. Add or remove filenames below.
+const AUDIO_BASE='Audios/';
+const SOUND_FILES={
+  lofi:'fassounds-lofi-study-calm-peaceful-chill-hop-112191.mp3',
+};
+// Notification clips, shuffled, played whenever a timer finishes anywhere in the app.
+const NOTIFY_FILES=[
+  '6-7.mp3',
+  'among-us-role-reveal-sound.mp3',
+  'daddys-home.mp3',
+  'dexter-meme.mp3',
+  'fahhhhhhhhhhhhhh.mp3',
+  'indian-song.mp3',
+  'oh-my-god-bro-oh-hell-nah-man.mp3',
+  'romanceeeeeeeeeeeeee.mp3',
+  'vine-boom.mp3',
+  'we-are-charlie-kirk-song.mp3',
+  'we-did-it-joe-kamala-harris-calls-president-elect-biden-to-celebrate-election-victory.mp3',
+  'yes-lara-voice.mp3',
+];
+
+// ============================================================
+// STATE  (in-memory only for this build, see Settings)
+// ============================================================
+const S={
+  checkin:{energy:null,brain:null,locked:false},
+  tasks:[],
+  nextId:1,
+  tasksDoneToday:0,
+  rewardEvery:3,
+  rewardProgress:0,
+  rewardPool:['Grab a drink or snack','Take a ten minute walk','Watch one short video','Play a song and dance it out'],
+  currentSound:'off',
+  lastManualTheme:'void',
+  envPrefs:{},
+  checkinNudgeDismissed:false,
+  checkinHelperEligible:false,
+  tourActive:false,
+  editing:null,
+  sprint:{mode:null,timers:[],idx:0,timeLeft:0,total:0,endAt:null,running:false,phase:'idle',sprintsCompleted:0,incentiveText:'',taskId:null,customNextMinutes:null,activeMinutes:null,breakTimeLeft:0,breakTotal:0,breakEndAt:null,breakActiveMinutes:5},
+};
+let _sprintInterval=null;
+let _sprintAlarm=null;
+let toastT=null;
+
+// ============================================================
+// NAV
+// ============================================================
+function navTo(p,opts){
+  opts=opts||{};
+  if(!opts.skipGate&&p==='focus'&&!S.checkin.locked&&S.tasks.some(t=>!t.done)){
+    showToast('Check in first, so Quest can build your strategy.');
+    p='checkin';
+  }
+  document.querySelectorAll('.panel').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  const panel=document.getElementById('panel-'+p); if(panel)panel.classList.add('active');
+  const nav=document.getElementById('nav-'+p); if(nav)nav.classList.add('active');
+  if(p==='quests')renderQuestList();
+  if(p==='focus')renderFocusPanel();
+  if(p==='rewards')renderRewards();
+  if(p==='settings')renderSettings();
+  if(!S.tourActive)updateCheckinHelper();
+}
+
+// ============================================================
+// TOAST + CELEBRATE
+// ============================================================
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+function celebrate(){
+  const layer=document.getElementById('celebrate-layer');
+  const colors=['var(--accent)','var(--gold)','var(--green)','var(--coral)','var(--sky)'];
+  for(let i=0;i<18;i++){
+    const s=document.createElement('span');
+    s.className='confetti-piece';
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*0.3)+'s';
+    s.style.background=colors[Math.floor(Math.random()*colors.length)];
+    layer.appendChild(s);
+    setTimeout(()=>s.remove(),1700);
+  }
+}
+
+// ============================================================
+// AUDIO
+// ============================================================
+const _audio={current:null,currentKey:null,pool:{},notify:[],order:[],idx:0,notifyInited:false};
+function _getSound(key){
+  if(!SOUND_FILES[key])return null;
+  if(!_audio.pool[key]){
+    const a=new Audio(AUDIO_BASE+SOUND_FILES[key]);
+    a.loop=true;a.volume=0.45;a.preload='auto';
+    a.addEventListener('error',()=>{console.warn('Audio not found:',a.src);showToast('Audio file not found: '+SOUND_FILES[key]);});
+    _audio.pool[key]=a;
+  }
+  return _audio.pool[key];
+}
+function playSound(key){
+  stopSound();
+  const a=_getSound(key);if(!a)return false;
+  _audio.current=a;_audio.currentKey=key;
+  try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+  _updatePlayBtn();
+  return true;
+}
+function stopSound(){
+  if(_audio.current){try{_audio.current.pause();_audio.current.currentTime=0;}catch(e){}_audio.current=null;_audio.currentKey=null;}
+  _updatePlayBtn();
+}
+function pauseSound(){
+  if(_audio.current&&!_audio.current.paused){try{_audio.current.pause();}catch(e){}}
+  _updatePlayBtn();
+}
+function resumeSound(){
+  if(_audio.current&&_audio.current.paused){try{const p=_audio.current.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+  _updatePlayBtn();
+}
+function togglePlaySound(){
+  const sel=document.getElementById('sound-select');
+  const track=(sel&&sel.value)||S.currentSound;
+  if(!track||track==='off'){showToast('Pick a sound first.');return;}
+  if(_audio.current&&!_audio.current.paused){pauseSound();showToast('Paused.');}
+  else if(_audio.current&&_audio.current.paused){resumeSound();showToast('Playing.');}
+  else{
+    if(SOUND_FILES[track]){playSound(track);showToast('Playing '+musicLabel(track)+'.');}
+    else showToast('No audio file loaded for '+musicLabel(track)+'.');
+  }
+}
+function _updatePlayBtn(){
+  const btn=document.getElementById('sound-play-btn');if(!btn)return;
+  const playing=_audio.current&&!_audio.current.paused;
+  btn.textContent=playing?'Pause':'Play';
+}
+function _initNotify(){
+  if(_audio.notifyInited)return;_audio.notifyInited=true;
+  _audio.notify=NOTIFY_FILES.map(f=>{
+    const a=new Audio(AUDIO_BASE+f);a.volume=0.6;a.preload='auto';
+    a.addEventListener('error',()=>console.warn('Notify audio not found:',a.src));
+    return a;
+  });
+  _shuffleNotify();
+}
+function _shuffleNotify(){
+  _audio.order=_audio.notify.map((_,i)=>i);
+  for(let i=_audio.order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[_audio.order[i],_audio.order[j]]=[_audio.order[j],_audio.order[i]];}
+  _audio.idx=0;
+}
+function playNotify(){
+  _initNotify();
+  if(_audio.notify.length){
+    if(_audio.idx>=_audio.order.length)_shuffleNotify();
+    const a=_audio.notify[_audio.order[_audio.idx++]];
+    try{a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+  }
+  _fireBackgroundNotification();
+}
+function requestNotifyPermission(){
+  if(typeof Notification==='undefined')return;
+  if(Notification.permission==='default'){
+    try{Notification.requestPermission();}catch(e){}
+  }
+}
+function _fireBackgroundNotification(){
+  if(typeof Notification==='undefined')return;
+  if(Notification.permission!=='granted')return;
+  if(document.visibilityState==='visible')return;
+  try{
+    const n=new Notification('Quest',{body:'Timer is done. Time to check back in.'});
+    setTimeout(()=>{try{n.close();}catch(e){}},8000);
+  }catch(e){}
+}
+function musicLabel(k){const m={lofi:'lofi music',brown:'brown noise',jazz:'jazz',binaural:'binaural 40hz',rain:'rain',cafe:'cafe hum',off:'silence'};return m[k]||k;}
+
+// ============================================================
+// SPRINT ALARM (background-tab reliable)
+// ============================================================
+// setInterval is heavily throttled/paused by browsers once a tab is
+// backgrounded, which is why the chime used to wait for tab focus before
+// firing. A single setTimeout aimed at the exact end timestamp is throttled
+// far less aggressively (browsers still try to fire it close to on-time),
+// so we schedule one of these as the actual alarm. The setInterval is kept
+// only to update the visible countdown text while the tab is in front.
+function scheduleSprintAlarm(endAt,onFire){
+  clearSprintAlarm();
+  const ms=Math.max(0,endAt-Date.now());
+  _sprintAlarm=setTimeout(()=>{
+    _sprintAlarm=null;
+    onFire();
+  },ms);
+}
+function clearSprintAlarm(){
+  if(_sprintAlarm){clearTimeout(_sprintAlarm);_sprintAlarm=null;}
+}
+
+// ============================================================
+// ENVIRONMENT + THEME
+// ============================================================
+function getEnvMode(){
+  const b=S.checkin.brain;
+  if(b==='overwhelmed'||b==='distracted')return'structure';
+  if(b==='bored')return'novelty';
+  return'both';
+}
+function suggestedSound(){
+  const mode=getEnvMode();
+  if(S.envPrefs[mode])return S.envPrefs[mode].music;
+  if(mode==='structure')return'brown';
+  if(mode==='novelty')return'jazz';
+  return'lofi';
+}
+function toggleAcc(id){
+  const c=document.getElementById(id);
+  if(c)c.classList.toggle('open');
+}
+function renderEnvCard(){
+  const mode=getEnvMode();
+  const suggested=S.currentSound&&S.currentSound!=='off'?S.currentSound:suggestedSound();
+  S.currentSound=suggested;
+  const sel=document.getElementById('sound-select');if(sel)sel.value=suggested;
+  const summ=document.getElementById('env-summary');if(summ)summ.textContent=musicLabel(suggested);
+  const themeSel=document.getElementById('theme-select');
+  if(themeSel){
+    const cur=(document.body.className.match(/theme-(\S+)/)||[])[1]||'void';
+    themeSel.value=cur;
+  }
+  _updatePlayBtn();
+  const whys={
+    structure:'Brown noise and rain mask distracting sounds without adding stimulation, which suits focused, step by step work.',
+    novelty:'Jazz and lofi add background energy that satisfies a novelty seeking brain without derailing focus.',
+    both:'Lofi provides a gentle rhythm, stimulating enough to engage, calm enough to stay on task.',
+  };
+  const why=document.getElementById('env-why');if(why)why.textContent=whys[mode]||'';
+
+  const boostTitle=document.getElementById('boost-title');
+  const boostContent=document.getElementById('boost-content');
+  const boostSum=document.getElementById('boost-summary');
+  if(mode==='structure'){
+    if(boostTitle)boostTitle.textContent='Boost, body double';
+    if(boostSum)boostSum.textContent='accountability';
+    if(boostContent)boostContent.innerHTML=`
+      <div class="acc-label">Body double</div>
+      <select class="acc-select" id="bodydouble-select" onchange="pickBodyDouble(this.value)">
+        <option value="">Choose a body double</option>
+        <option value="focusmate">Focusmate, one to one virtual</option>
+        <option value="studywithme">Study with me video</option>
+        <option value="cafe">Public cafe or library</option>
+        <option value="friend">Text a friend you are starting</option>
+      </select>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:8px">Working alongside someone, even virtually, increases accountability and reduces the fatigue of doing it alone.</div>`;
+  }else{
+    if(boostTitle)boostTitle.textContent='Boost';
+    if(boostSum)boostSum.textContent='spark focus';
+    if(boostContent)boostContent.innerHTML=`
+      <div class="acc-label">Quick boosts</div>
+      <select class="acc-select" id="boost-select" onchange="pickBoost(this.value)">
+        <option value="">Pick a boost</option>
+        <option value="location">Change location</option>
+        <option value="tool">Novel tool</option>
+        <option value="speed">Speed challenge, ten minutes</option>
+        <option value="micro">Micro goal, two minutes</option>
+      </select>`;
+  }
+}
+function setSound(track){
+  S.currentSound=track;
+  const summ=document.getElementById('env-summary');if(summ)summ.textContent=musicLabel(track);
+  if(track==='off'){stopSound();showToast('Silence.');return;}
+  const hasFile=!!SOUND_FILES[track];
+  if(!hasFile){stopSound();showToast(musicLabel(track)+' selected. No audio file loaded for it yet.');return;}
+  if(_audio.currentKey===track&&_audio.current){resumeSound();}
+  else{playSound(track);}
+  showToast('Playing '+musicLabel(track)+'.');
+}
+function pickBodyDouble(val){
+  const map={focusmate:'Open Focusmate for a one to one virtual co-working session.',studywithme:'Search for a study with me video and press play.',cafe:'Head to a cafe or library. Ambient presence helps.',friend:'Text a friend: starting now, check on me in 30.'};
+  if(val&&map[val])showToast(map[val]);
+}
+function pickBoost(val){
+  if(val==='location')showToast('A new location is instant novelty. Try a different room or go outside.');
+  else if(val==='tool')showToast('New tool: a coloured pen, a different app, a fresh notepad.');
+  else if(val==='speed')showToast('Speed challenge: see how much you can finish before your next sprint timer ends.');
+  else if(val==='micro')showToast('Micro goal: just two minutes. The brain starts, momentum follows.');
+}
+function saveEnvPref(){
+  const mode=getEnvMode();
+  S.envPrefs[mode]={music:S.currentSound,theme:(document.body.className.match(/theme-(\S+)/)||[])[1]||'void'};
+  showToast('Environment saved as your default for this mode.');
+}
+function setThemeQ(theme,el){
+  document.body.className=document.body.className.replace(/theme-\S+/,'');
+  document.body.classList.add('theme-'+theme);
+  const photoThemes=['forest','ocean','cafe','nightsky'];
+  if(!photoThemes.includes(theme))document.body.style.backgroundImage='';
+  S.lastManualTheme=theme;
+  document.querySelectorAll('.theme-swatch').forEach(sw=>{
+    sw.classList.toggle('active',sw.dataset.theme===theme);
+  });
+  const themeSel=document.getElementById('theme-select');
+  if(themeSel)themeSel.value=theme;
+}
+function renderThemeGrid(){
+  const grid=document.getElementById('settings-theme-grid');
+  const cur=(document.body.className.match(/theme-(\S+)/)||[])[1]||'void';
+  grid.innerHTML=THEMES.map(t=>`
+    <div class="theme-swatch ${cur===t.id?'active':''}" data-theme="${t.id}" onclick="setThemeQ('${t.id}',this)">
+      <div class="theme-dot" style="background:${t.dot}"></div>${t.label}
+    </div>`).join('');
+}
+
+// ============================================================
+// CHECK-IN + STRATEGY
+// ============================================================
+function selectCI(el){
+  const g=el.dataset.group,v=el.dataset.val;
+  document.querySelectorAll(`.ci-opt[data-group="${g}"]`).forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  S.checkin[g]=v;
+  if(g==='brain'){
+    const isLockedIn=v==='lockedin';
+    document.getElementById('energy-card').classList.toggle('dimmed',isLockedIn);
+    document.getElementById('energy-skip-note').style.display=isLockedIn?'block':'none';
+  }
+  updateStrategyPreview();
+}
+function getStrategyCellKey(){
+  const{energy,brain}=S.checkin;
+  if(brain==='lockedin')return'lockedin';
+  if(!energy||!brain)return null;
+  return`${brain}_${energy}`;
+}
+function strategyContentHTML(cell,uid){
+  uid=uid||'sc';
+  const stepsHTML=cell.steps.map(s=>`<div class="ss-bullet"><span class="ss-dot"></span><span>${s}</span></div>`).join('');
+  const beforeHTML=cell.beforeTask?`
+    <div class="dodont">
+      <div class="dd-box dd-do"><div class="dd-lb">Do</div>${cell.beforeTask.do}</div>
+      <div class="dd-box dd-dont"><div class="dd-lb">Do not</div>${cell.beforeTask.dont}</div>
+    </div>`:'';
+  let timerNote='';
+  if(cell.timerMode==='progressive3')timerNote=`Timer: ${cell.timers.join(' then ')} minute sprints. A Dopamine Nest reward follows all three.`;
+  if(cell.timerMode==='singleLoop')timerNote=cell.afterStepsLabel;
+  if(cell.timerMode==='incentiveThenTimer')timerNote=`Pick your reward first, then a ${cell.timers[0]} minute timer.`;
+  if(cell.timerMode==='countdownChallenge')timerNote=`Timer: a ${cell.timers[0]} minute countdown challenge.`;
+  const chips=[];
+  if(cell.challengeFraming)chips.push('Challenge mode');
+  if(cell.gamify)chips.push('Gamify it');
+  return`
+    <div class="strategy-title">${cell.title}</div>
+    <div class="ss-bullets">${stepsHTML}</div>
+    <div class="strategy-details" id="${uid}-details" style="display:none">
+      ${beforeHTML}
+      <div class="ss-body" style="${cell.beforeTask?'margin-top:8px':''}">${timerNote}</div>
+      ${chips.length?`<div class="chip-row">${chips.map(c=>`<span class="mini-chip hot">${c}</span>`).join('')}</div>`:''}
+    </div>
+    <button class="strategy-details-toggle" onclick="toggleStrategyDetails('${uid}',this)">Show details</button>
+  `;
+}
+function toggleStrategyDetails(uid,btn){
+  const el=document.getElementById(uid+'-details');
+  if(!el)return;
+  const open=el.style.display!=='none';
+  el.style.display=open?'none':'block';
+  btn.textContent=open?'Show details':'Hide details';
+}
+function updateStrategyPreview(){
+  const key=getStrategyCellKey();
+  const card=document.getElementById('strategy-card');
+  if(!key){card.classList.remove('visible');return;}
+  const cell=STRATEGY_MATRIX[key];
+  document.getElementById('strategy-content').innerHTML=strategyContentHTML(cell,'ci');
+  card.classList.add('visible');
+}
+function applyCheckin(){
+  const{energy,brain}=S.checkin;
+  if(!brain||(brain!=='lockedin'&&!energy)){showToast('Pick an energy level and a brain state to lock in a strategy.');return;}
+  S.checkin.locked=true;
+  markCheckedInToday();
+  resetSprint();
+  document.getElementById('s-strategy').textContent=brain==='lockedin'?'Locked-In':`${ENERGY_LABEL[energy]}, ${BRAIN_LABEL[brain]}`;
+  navTo('quests');
+  updateCheckinHelper();
+  if(S.tasks.some(t=>!t.done)){
+    setTimeout(showBestTaskModal,350);
+  }else{
+    showToast('Strategy locked in. Add a quest and Quest will line up your first move.');
+  }
+}
+function pickBestTaskRanked(){
+  const open=S.tasks.filter(t=>!t.done);
+  if(!open.length)return[];
+  let rankFn;
+  if(S.checkin.brain==='overwhelmed'){
+    rankFn=(a,b)=>{
+      const ar=a.steps.filter(s=>!s.done).length,br=b.steps.filter(s=>!s.done).length;
+      if(ar!==br)return ar-br;
+      return a.id-b.id;
+    };
+  }else{
+    rankFn=(a,b)=>a.id-b.id;
+  }
+  const pinned=open.filter(t=>t.pinned).sort(rankFn);
+  const rest=open.filter(t=>!t.pinned).sort(rankFn);
+  return pinned.concat(rest);
+}
+function ensureDefaultSubtasks(task){
+  if(task&&task.steps.length===0){
+    task.steps=DEFAULT_SUBTASKS.map(t=>({text:t,done:false}));
+  }
+}
+let _bestTaskCycleIndex=0;
+function showBestTaskModal(){
+  _bestTaskCycleIndex=0;
+  renderBestTaskModal();
+}
+function renderBestTaskModal(){
+  const ranked=pickBestTaskRanked();
+  if(!ranked.length)return;
+  const idx=_bestTaskCycleIndex%ranked.length;
+  const task=ranked[idx];
+  ensureDefaultSubtasks(task);
+  const stepsHTML=task.steps.map((s,i)=>`<div class="ss-bullet"><span class="ss-dot"></span><span>${escapeHtml(s.text)}</span></div>`).join('');
+  document.getElementById('modal-root').innerHTML=`
+    <div class="modal-overlay">
+      <div class="modal-box">
+        <div class="nest-title">Best task to start right now</div>
+        <div class="nest-body" style="text-align:left">
+          <div style="font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px">${escapeHtml(task.name)}${task.pinned?' <span class="mini-chip hot" style="vertical-align:middle">Pinned</span>':''}</div>
+          <div class="ss-bullets">${stepsHTML}</div>
+        </div>
+        <div class="sprint-btn-row" style="margin-top:6px">
+          <button class="btn-primary" onclick="startBestTaskFocus(${task.id})">Start this now</button>
+          ${ranked.length>1?`<button class="btn-ghost" onclick="cycleBestTask()">Pick another for me</button>`:''}
+          <button class="btn-ghost" onclick="closeModal()">I will pick my own</button>
+        </div>
+      </div>
+    </div>`;
+  if(document.getElementById('panel-quests').classList.contains('active'))renderQuestList();
+}
+function cycleBestTask(){
+  _bestTaskCycleIndex++;
+  renderBestTaskModal();
+}
+function startBestTaskFocus(id){
+  closeModal();
+  S.sprint.taskId=id;
+  navTo('focus');
+}
+function closeModal(){document.getElementById('modal-root').innerHTML='';}
+
+// ============================================================
+// QUESTS / CHECKLIST
+// ============================================================
+function escapeHtml(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function escapeAttr(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function addQuest(){
+  const input=document.getElementById('new-quest-input');
+  const name=input.value.trim();
+  if(!name){showToast('Type a quest first.');return;}
+  const isFirstEver=S.tasks.length===0;
+  S.tasks.unshift({
+    id:S.nextId++,name,done:false,pinned:false,
+    steps:[],
+  });
+  input.value='';
+  renderQuestList();
+  renderFocusTaskSelect();
+  showToast(S.checkin.locked?'Quest added. Select it to line up its first steps.':'Quest added. Check in when your brain dump is done.');
+  if(isFirstEver&&!S.checkin.locked&&!hasCheckedInToday()){
+    S.checkinHelperEligible=true;
+    updateCheckinHelper();
+  }
+}
+function togglePin(qid){
+  const q=S.tasks.find(t=>t.id===qid);if(!q)return;
+  q.pinned=!q.pinned;
+  renderAllTaskViews();
+}
+function toggleStep(qid,i){
+  const q=S.tasks.find(t=>t.id===qid);if(!q)return;
+  q.steps[i].done=!q.steps[i].done;
+  renderAllTaskViews();
+}
+let _dragStepInfo=null;
+function stepDragStart(event,qid,i){
+  if(!event.target.closest('.q-step-handle')){event.preventDefault();return;}
+  _dragStepInfo={qid,i};
+  event.dataTransfer.effectAllowed='move';
+  try{event.dataTransfer.setData('text/plain','drag');}catch(e){}
+  event.currentTarget.classList.add('dragging');
+}
+function stepDragOver(event){
+  event.preventDefault();
+  event.dataTransfer.dropEffect='move';
+  event.currentTarget.classList.add('drag-over');
+}
+function stepDragLeave(event){
+  event.currentTarget.classList.remove('drag-over');
+}
+function stepDrop(event,qid,i){
+  event.preventDefault();
+  event.currentTarget.classList.remove('drag-over');
+  if(!_dragStepInfo||_dragStepInfo.qid!==qid){_dragStepInfo=null;return;}
+  const from=_dragStepInfo.i;
+  const to=i;
+  _dragStepInfo=null;
+  if(from===to)return;
+  const q=S.tasks.find(t=>t.id===qid);if(!q)return;
+  const[moved]=q.steps.splice(from,1);
+  q.steps.splice(to,0,moved);
+  renderAllTaskViews();
+}
+function stepDragEnd(event){
+  event.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.q-step.drag-over').forEach(el=>el.classList.remove('drag-over'));
+  _dragStepInfo=null;
+}
+function deleteStep(qid,i){
+  const q=S.tasks.find(t=>t.id===qid);if(!q)return;
+  q.steps.splice(i,1);
+  renderAllTaskViews();
+}
+function addSubtask(qid,rawValue){
+  const v=(rawValue||'').trim();
+  if(!v)return;
+  const q=S.tasks.find(t=>t.id===qid);
+  if(!q)return;
+  q.steps.push({text:v,done:false});
+  renderAllTaskViews();
+}
+function startEditTaskName(qid){S.editing={type:'task',taskId:qid};renderAllTaskViews();focusActiveEditInput();}
+function commitTaskNameEdit(qid,val){
+  const v=(val||'').trim();
+  const q=S.tasks.find(t=>t.id===qid);
+  if(q&&v)q.name=v;
+  S.editing=null;
+  renderAllTaskViews();
+}
+function startEditStep(qid,i){S.editing={type:'step',taskId:qid,stepIndex:i};renderAllTaskViews();focusActiveEditInput();}
+function commitStepEdit(qid,i,val){
+  const v=(val||'').trim();
+  const q=S.tasks.find(t=>t.id===qid);
+  if(q&&q.steps[i]&&v)q.steps[i].text=v;
+  S.editing=null;
+  renderAllTaskViews();
+}
+function focusActiveEditInput(){
+  requestAnimationFrame(()=>{
+    const activePanel=document.querySelector('.panel.active');
+    if(!activePanel)return;
+    const el=activePanel.querySelector('.inline-edit-input');
+    if(el){el.focus();el.select();}
+  });
+}
+function renderAllTaskViews(){
+  if(document.getElementById('panel-quests').classList.contains('active'))renderQuestList();
+  if(document.getElementById('panel-focus').classList.contains('active'))renderActiveTaskCard();
+}
+function toggleTaskDone(qid){
+  const q=S.tasks.find(t=>t.id===qid);if(!q)return;
+  if(!q.done){
+    q.done=true;
+    S.tasksDoneToday++;
+    S.rewardProgress++;
+    celebrate();
+    showToast('Quest complete. Nice work.');
+    checkRewardThreshold();
+  }else{
+    q.done=false;
+    S.tasksDoneToday=Math.max(0,S.tasksDoneToday-1);
+  }
+  document.getElementById('s-done').textContent=S.tasksDoneToday;
+  renderAllTaskViews();
+}
+function deleteQuest(qid){
+  S.tasks=S.tasks.filter(t=>t.id!==qid);
+  renderQuestList();renderFocusTaskSelect();
+}
+function renderTaskNameHTML(task){
+  const editing=S.editing&&S.editing.type==='task'&&S.editing.taskId===task.id;
+  if(editing){
+    return`<input class="inline-edit-input qname-edit" value="${escapeAttr(task.name)}" onblur="commitTaskNameEdit(${task.id},this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  }
+  return`<span class="qname editable-text" onclick="startEditTaskName(${task.id})">${escapeHtml(task.name)}</span>`;
+}
+function renderStepsHTML(task){
+  const stepsHTML=task.steps.map((s,i)=>{
+    const editing=S.editing&&S.editing.type==='step'&&S.editing.taskId===task.id&&S.editing.stepIndex===i;
+    const textHTML=editing
+      ?`<input class="inline-edit-input" value="${escapeAttr(s.text)}" onblur="commitStepEdit(${task.id},${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">`
+      :`<span class="editable-text" onclick="startEditStep(${task.id},${i})">${escapeHtml(s.text)}</span>`;
+    const handleHTML=editing?`<span class="q-step-handle-spacer"></span>`:`
+        <span class="q-step-handle" title="Drag to reorder">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>
+        </span>`;
+    const deleteHTML=editing?'':`<button class="q-step-btn danger" onclick="deleteStep(${task.id},${i})" title="Delete step">x</button>`;
+    return`
+      <div class="q-step ${s.done?'done':''}" draggable="true"
+        ondragstart="stepDragStart(event,${task.id},${i})"
+        ondragover="stepDragOver(event)"
+        ondragleave="stepDragLeave(event)"
+        ondrop="stepDrop(event,${task.id},${i})"
+        ondragend="stepDragEnd(event)">
+        ${handleHTML}
+        <div class="q-step-check ${s.done?'checked':''}" onclick="toggleStep(${task.id},${i})"></div>
+        ${textHTML}
+        ${deleteHTML}
+      </div>`;
+  }).join('');
+  return`<div class="quest-steps">${stepsHTML}
+    <div class="blank-subtask-row" onclick="this.querySelector('input').focus()">
+      <input class="blank-subtask-input" placeholder="Add a step" onkeydown="if(event.key==='Enter'){const v=this.value;this.value='';if(v.trim())addSubtask(${task.id},v);}" onblur="const v=this.value;this.value='';if(v.trim())addSubtask(${task.id},v);">
+    </div>
+  </div>`;
+}
+function renderQuestList(){
+  const wrap=document.getElementById('quest-list');
+  const input=document.getElementById('new-quest-input');
+  if(input){
+    input.placeholder=(!S.checkin.locked&&S.tasks.length===0)?'Write down one quest to get started':'What do you need to do?';
+  }
+  if(!S.tasks.length){
+    wrap.innerHTML=`<div class="empty-state">No quests yet. Add your first task above.</div>`;
+    return;
+  }
+  const sorted=S.tasks.slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  wrap.innerHTML=sorted.map(q=>`
+    <div class="quest-card ${q.done?'done-q':''}">
+      <div class="quest-top">
+        <div class="quest-check ${q.done?'checked':''}" onclick="toggleTaskDone(${q.id})">${q.done?'X':''}</div>
+        ${renderTaskNameHTML(q)}
+        <button class="pin-toggle ${q.pinned?'pinned':''}" onclick="togglePin(${q.id})" title="${q.pinned?'Unpin this quest':'Pin as important'}">
+          <svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 2a5 5 0 0 0-5 5c0 3 3 5 4 8l1 4 1-4c1-3 4-5 4-8a5 5 0 0 0-5-5z"/></svg>
+          <span>${q.pinned?'Pinned':'Pin'}</span>
+        </button>
+        <button class="quest-delete-x" onclick="deleteQuest(${q.id})" title="Delete quest">x</button>
+      </div>
+      ${renderStepsHTML(q)}
+      <div class="quest-actions">
+        <button class="btn-sm" onclick="startFocusOn(${q.id})">Focus on this</button>
+      </div>
+    </div>`).join('');
+}
+function selectQuestAsActive(qid){
+  const q=S.tasks.find(t=>t.id===qid);
+  if(!q)return;
+  ensureDefaultSubtasks(q);
+  S.sprint.taskId=qid;
+}
+function startFocusOn(qid){
+  if(!S.checkin.locked){
+    showToast('Check in first, so Quest can build your strategy.');
+    navTo('checkin');
+    return;
+  }
+  selectQuestAsActive(qid);
+  navTo('focus');
+}
+
+// ============================================================
+// FOCUS + SPRINT ENGINE
+// ============================================================
+function renderFocusTaskSelect(){
+  const sel=document.getElementById('focus-task-select');
+  const open=S.tasks.filter(t=>!t.done);
+  if(!open.length){
+    sel.innerHTML=`<option value="">No open quests, add one first</option>`;
+    S.sprint.taskId=null;
+    return;
+  }
+  sel.innerHTML=open.map(t=>`<option value="${t.id}" ${S.sprint.taskId===t.id?'selected':''}>${t.name}</option>`).join('');
+  if(!S.sprint.taskId||!open.find(t=>t.id===S.sprint.taskId)){
+    S.sprint.taskId=open[0].id;
+    sel.value=open[0].id;
+  }
+}
+function setFocusTask(id){
+  const qid=parseInt(id)||null;
+  S.sprint.taskId=qid;
+  const q=S.tasks.find(t=>t.id===qid);
+  if(q)ensureDefaultSubtasks(q);
+  renderActiveTaskCard();
+}
+
+function renderFocusPanel(){
+  renderFocusTaskSelect();
+  renderEnvCard();
+  renderActiveTaskCard();
+  const key=getStrategyCellKey();
+  const box=document.getElementById('focus-strategy-box');
+  if(!key){
+    box.innerHTML=`<div class="strategy-card visible"><div class="strategy-label">No strategy yet</div><div class="ss-body">Check in first, pick your energy and brain state to unlock today's strategy.</div></div>`;
+    document.getElementById('sprint-box').innerHTML=`<button class="btn-ghost" onclick="navTo('checkin')">Go to check-in</button>`;
+    return;
+  }
+  const cell=STRATEGY_MATRIX[key];
+  const label=S.checkin.brain==='lockedin'?'Locked-In':`${ENERGY_LABEL[S.checkin.energy]} energy, ${BRAIN_LABEL[S.checkin.brain]}`;
+  box.innerHTML=`<div class="strategy-card visible"><div class="strategy-label">${label}</div>${strategyContentHTML(cell,'focusnotes')}</div>`;
+  renderSprintBox();
+}
+function renderActiveTaskCard(){
+  const box=document.getElementById('focus-active-task');
+  if(!box)return;
+  const task=S.tasks.find(t=>t.id===S.sprint.taskId);
+  if(!task){
+    box.innerHTML=`<div class="active-task-empty">Pick a quest above to see its steps here.</div>`;
+    return;
+  }
+  ensureDefaultSubtasks(task);
+  const editing=S.editing&&S.editing.type==='task'&&S.editing.taskId===task.id;
+  const nameHTML=editing
+    ?`<input class="inline-edit-input qname-edit" value="${escapeAttr(task.name)}" onblur="commitTaskNameEdit(${task.id},this.value)" onkeydown="if(event.key==='Enter')this.blur()">`
+    :`<span class="active-task-name editable-text" onclick="startEditTaskName(${task.id})">${escapeHtml(task.name)}</span>`;
+  box.innerHTML=`
+    <div class="active-task-head">
+      <div class="active-task-check ${task.done?'checked':''}" onclick="toggleTaskDone(${task.id})">${task.done?'X':''}</div>
+      ${nameHTML}
+    </div>
+    ${renderStepsHTML(task)}
+    <button class="btn-primary" style="width:100%;margin-top:10px" onclick="toggleTaskDone(${task.id})">${task.done?'Mark as not done':'Mark quest complete'}</button>`;
+}
+
+function modeToggleHTML(){
+  const type=currentTimerType();
+  return`<div class="mode-toggle">
+    <button class="mode-btn ${type==='work'?'active':''}" onclick="switchMode('work')">Work</button>
+    <button class="mode-btn ${type==='break'?'active':''}" onclick="switchMode('break')">Break</button>
+  </div>`;
+}
+function currentTimerType(){
+  return['onBreak','pausedBreak','breakIdle'].includes(S.sprint.phase)?'break':'work';
+}
+function switchMode(type){
+  const cur=currentTimerType();
+  if(type===cur)return;
+  clearInterval(_sprintInterval);
+  clearSprintAlarm();
+  S.sprint.customNextMinutes=null;
+  if(type==='work'){
+    const key=getStrategyCellKey();const cell=STRATEGY_MATRIX[key];
+    if(cell&&!S.sprint.mode){S.sprint.mode=cell.timerMode;S.sprint.timers=cell.timers.slice();S.sprint.idx=0;S.sprint.sprintsCompleted=0;}
+    S.sprint.phase='idle';
+  }else{
+    S.sprint.phase='breakIdle';
+  }
+  renderFocusPanel();
+}
+function renderSprintBox(){
+  const sb=document.getElementById('sprint-box');
+  const ph=S.sprint.phase;
+  const key=getStrategyCellKey();
+  if(!key)return;
+  const cell=STRATEGY_MATRIX[key];
+  sb.classList.toggle('is-running',ph==='running');
+  const circumference=402.1;
+
+  if(ph==='idle'){
+    const idx=S.sprint.idx||0;
+    const defaultMin=(S.sprint.timers&&S.sprint.timers[idx]!==undefined)?S.sprint.timers[idx]:cell.timers[0];
+    const firstMin=S.sprint.customNextMinutes||defaultMin;
+    const label=idx===0?'first sprint':`sprint ${idx+1}`;
+    sb.innerHTML=`
+      ${modeToggleHTML()}
+      <div class="sprint-tag">Ready when you are</div>
+      <div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="ring-bg" cx="75" cy="75" r="64"/>
+        <circle class="ring-fill" cx="75" cy="75" r="64" stroke-dasharray="402.1" stroke-dashoffset="0"/>
+      </svg><div class="ring-inner"><div class="ring-time" onclick="editTimer()">${firstMin}:00</div><div class="ring-of">${label}</div></div></div>
+      <div class="timer-hint">To edit the timer click on it.</div>
+      <div class="sprint-msg">${cell.timerMode==='incentiveThenTimer'?'Pick a reward, then start.':'Start when ready, no pressure.'}</div>
+      <div class="sprint-btn-row"><button class="icon-btn-timer primary" onclick="beginSprint()" title="Start">${ICON_PLAY}</button></div>`;
+    return;
+  }
+  if(ph==='breakIdle'){
+    const min=S.sprint.customNextMinutes||S.sprint.breakActiveMinutes||5;
+    sb.innerHTML=`
+      ${modeToggleHTML()}
+      <div class="sprint-tag">Break, ready when you are</div>
+      <div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="ring-bg" cx="75" cy="75" r="64"/>
+        <circle class="ring-fill break-fill" cx="75" cy="75" r="64" stroke-dasharray="402.1" stroke-dashoffset="0"/>
+      </svg><div class="ring-inner"><div class="ring-time" onclick="editTimer()">${min}:00</div><div class="ring-of">break</div></div></div>
+      <div class="timer-hint">To edit the timer click on it.</div>
+      <div class="sprint-msg">Take a breather whenever you like.</div>
+      <div class="sprint-btn-row"><button class="icon-btn-timer primary" onclick="startBreakFromIdle()" title="Start">${ICON_PLAY}</button></div>`;
+    return;
+  }
+  if(ph==='incentivePick'){
+    sb.innerHTML=`
+      <div class="sprint-tag">Pick your reward first</div>
+      <div class="incentive-box">
+        <input id="incentive-input" placeholder="e.g. a favourite snack, ten minutes of a show">
+        <button class="btn-primary" onclick="submitIncentive()">Lock it in and start</button>
+      </div>`;
+    return;
+  }
+  if(ph==='running'||ph==='pausedWork'){
+    const frac=S.sprint.total?S.sprint.timeLeft/S.sprint.total:0;
+    const offset=(1-frac)*circumference;
+    const m=Math.floor(S.sprint.timeLeft/60).toString().padStart(2,'0');
+    const sec=(S.sprint.timeLeft%60).toString().padStart(2,'0');
+    const paused=ph==='pausedWork';
+    const msg=paused?'Paused. Resume whenever you are ready.':(cell.challengeFraming?'Beat the clock. Go.':'Stay with it.');
+    sb.innerHTML=`
+      ${modeToggleHTML()}
+      <div class="sprint-tag">${paused?'Paused, sprint ':'Sprint '}${S.sprint.idx+1}${S.sprint.timers.length>1?' of '+S.sprint.timers.length:''}</div>
+      <div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="ring-bg" cx="75" cy="75" r="64"/>
+        <circle class="ring-fill" cx="75" cy="75" r="64" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+      </svg><div class="ring-inner"><div class="ring-time" onclick="editTimer()">${m}:${sec}</div><div class="ring-of">${paused?'paused':'running'}</div></div></div>
+      <div class="timer-hint">To edit the timer click on it.</div>
+      <div class="sprint-msg">${msg}</div>
+      ${renderTimerControls()}`;
+    return;
+  }
+  if(ph==='onBreak'||ph==='pausedBreak'){
+    const frac=S.sprint.breakTotal?S.sprint.breakTimeLeft/S.sprint.breakTotal:0;
+    const offset=(1-frac)*circumference;
+    const m=Math.floor(S.sprint.breakTimeLeft/60).toString().padStart(2,'0');
+    const sec=(S.sprint.breakTimeLeft%60).toString().padStart(2,'0');
+    const paused=ph==='pausedBreak';
+    sb.innerHTML=`
+      ${modeToggleHTML()}
+      <div class="sprint-tag">${paused?'Paused, on a break':'On a break'}</div>
+      <div class="ring-wrap"><svg width="150" height="150" viewBox="0 0 150 150">
+        <circle class="ring-bg" cx="75" cy="75" r="64"/>
+        <circle class="ring-fill break-fill" cx="75" cy="75" r="64" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"/>
+      </svg><div class="ring-inner"><div class="ring-time" onclick="editTimer()">${m}:${sec}</div><div class="ring-of">${paused?'paused':'break'}</div></div></div>
+      <div class="timer-hint">To edit the timer click on it.</div>
+      <div class="sprint-msg">Take your time. Come back when you are ready.</div>
+      ${renderTimerControls()}
+      <button class="skip-break-link" onclick="skipBreak()">Skip break</button>`;
+    return;
+  }
+  if(ph==='breakDone'){
+    if(cell.timerMode==='progressive3'){
+      sb.innerHTML=`
+        <div class="sprint-tag">Break is over</div>
+        <div class="sprint-msg">Ready for the next sprint?</div>
+        <div class="sprint-btn-row">
+          <button class="btn-primary" onclick="sprintKeepGoing()">Start next sprint</button>
+          <button class="btn-ghost" onclick="cancelSprint()">Stop for now</button>
+        </div>`;
+    }else{
+      sb.innerHTML=`
+        <div class="sprint-tag">Break is over</div>
+        <div class="sprint-msg">Keep going, or stop here?</div>
+        <div class="sprint-btn-row">
+          <button class="btn-primary" onclick="sprintLoopAgain()">Keep going</button>
+          <button class="btn-ghost" onclick="sprintStopForNow()">I am done for now</button>
+        </div>`;
+    }
+    return;
+  }
+  if(ph==='nest'){
+    showDopamineNestModal();
+    sb.innerHTML=`<div class="sprint-msg">Claim your Dopamine Nest reward in the popup.</div>`;
+    return;
+  }
+  if(ph==='celebrateIncentive'){
+    sb.innerHTML=`
+      <div class="sprint-tag">Nice work</div>
+      <div class="sprint-msg">Take your break and celebrate the 5 minutes. Enjoy: <b>${S.sprint.incentiveText}</b></div>
+      <div class="sprint-btn-row"><button class="btn-primary" onclick="resetSprint()">Done</button></div>`;
+    return;
+  }
+  if(ph==='result'){
+    sb.innerHTML=`
+      <div class="sprint-tag">Time is up</div>
+      <div class="sprint-msg">However far you got, that is real progress.</div>
+      <div class="sprint-btn-row"><button class="btn-primary" onclick="resetSprint()">Done</button></div>`;
+    return;
+  }
+}
+function renderTimerControls(){
+  const ph=S.sprint.phase;
+  const isPaused=ph==='pausedWork'||ph==='pausedBreak';
+  return`<div class="timer-controls">
+    <button class="icon-btn-timer primary" onclick="toggleStartPause()" title="${isPaused?'Start':'Pause'}">${isPaused?ICON_PLAY:ICON_PAUSE}</button>
+    <button class="icon-btn-timer secondary" onclick="restartTimer()" title="Restart">${ICON_RESTART}</button>
+  </div>`;
+}
+function beginSprint(){
+  const key=getStrategyCellKey();
+  const cell=STRATEGY_MATRIX[key];
+  if(!cell){showToast('Check in first.');navTo('checkin');return;}
+  if(cell.timerMode==='incentiveThenTimer'&&!S.sprint.incentiveText){
+    S.sprint.phase='incentivePick';renderSprintBox();return;
+  }
+  if(!S.sprint.mode){
+    S.sprint.mode=cell.timerMode;
+    S.sprint.timers=cell.timers.slice();
+    S.sprint.idx=0;S.sprint.sprintsCompleted=0;
+  }
+  const idx=S.sprint.idx||0;
+  const defaultMin=(S.sprint.timers&&S.sprint.timers[idx]!==undefined)?S.sprint.timers[idx]:cell.timers[0];
+  const firstMin=S.sprint.customNextMinutes||defaultMin;
+  S.sprint.customNextMinutes=null;
+  runSprintDuration(firstMin);
+}
+function startBreakFromIdle(){
+  const min=S.sprint.customNextMinutes||S.sprint.breakActiveMinutes||5;
+  S.sprint.customNextMinutes=null;
+  startBreak(min);
+}
+function editTimer(){
+  const ph=S.sprint.phase;
+  if(!['idle','breakIdle','running','pausedWork','onBreak','pausedBreak'].includes(ph))return;
+  const ringTime=document.querySelector('.ring-time');
+  if(!ringTime)return;
+  let current;
+  if(ph==='running'||ph==='pausedWork')current=Math.max(1,Math.ceil(S.sprint.timeLeft/60));
+  else if(ph==='onBreak'||ph==='pausedBreak')current=Math.max(1,Math.ceil(S.sprint.breakTimeLeft/60));
+  else if(ph==='breakIdle')current=S.sprint.customNextMinutes||S.sprint.breakActiveMinutes||5;
+  else current=S.sprint.customNextMinutes||STRATEGY_MATRIX[getStrategyCellKey()].timers[0];
+  if(ph==='running'||ph==='onBreak')clearInterval(_sprintInterval);
+  ringTime.outerHTML=`<input class="ring-time-input" value="${current}" onblur="commitTimerEdit(this.value)" onkeydown="if(event.key==='Enter')this.blur()">`;
+  requestAnimationFrame(()=>{const el=document.querySelector('.ring-time-input');if(el){el.focus();el.select();}});
+}
+function commitTimerEdit(val){
+  let v=parseFloat(val);
+  if(isNaN(v)||v<=0)v=5;
+  v=Math.min(180,Math.max(1,Math.round(v)));
+  const ph=S.sprint.phase;
+  if(ph==='running'||ph==='pausedWork'){
+    S.sprint.activeMinutes=v;
+    S.sprint.total=v*60;
+    S.sprint.timeLeft=v*60;
+    if(ph==='running'){
+      S.sprint.endAt=Date.now()+v*60*1000;
+      _sprintInterval=setInterval(tickSprint,1000);
+      scheduleSprintAlarm(S.sprint.endAt,sprintAlarmFire);
+    }
+  }else if(ph==='onBreak'||ph==='pausedBreak'){
+    S.sprint.breakActiveMinutes=v;
+    S.sprint.breakTotal=v*60;
+    S.sprint.breakTimeLeft=v*60;
+    if(ph==='onBreak'){
+      S.sprint.breakEndAt=Date.now()+v*60*1000;
+      _sprintInterval=setInterval(tickBreak,1000);
+      scheduleSprintAlarm(S.sprint.breakEndAt,breakAlarmFire);
+    }
+  }else{
+    S.sprint.customNextMinutes=v;
+  }
+  renderSprintBox();
+}
+function submitIncentive(){
+  const v=document.getElementById('incentive-input').value.trim();
+  S.sprint.incentiveText=v||'a small reward';
+  beginSprint();
+}
+function runSprintDuration(min){
+  S.sprint.phase='running';S.sprint.running=true;
+  S.sprint.activeMinutes=min;
+  S.sprint.timeLeft=min*60;S.sprint.total=min*60;
+  S.sprint.endAt=Date.now()+min*60*1000;
+  clearInterval(_sprintInterval);
+  _sprintInterval=setInterval(tickSprint,1000);
+  scheduleSprintAlarm(S.sprint.endAt,sprintAlarmFire);
+  requestNotifyPermission();
+  renderFocusPanel();
+}
+function tickSprint(){
+  const left=Math.max(0,Math.round((S.sprint.endAt-Date.now())/1000));
+  S.sprint.timeLeft=left;
+  if(left<=0){
+    sprintAlarmFire();
+  }else{
+    renderSprintBox();
+  }
+}
+// Fires the moment the sprint truly ends, whichever path notices first
+// (the setTimeout alarm while backgrounded, or the setInterval tick while
+// the tab is in front). Guarded so it only ever runs once per sprint.
+function sprintAlarmFire(){
+  if(S.sprint.phase!=='running')return;
+  clearInterval(_sprintInterval);
+  clearSprintAlarm();
+  S.sprint.timeLeft=0;
+  S.sprint.running=false;
+  playNotify();
+  onSprintDurationComplete();
+}
+function onSprintDurationComplete(){
+  const key=getStrategyCellKey();const cell=STRATEGY_MATRIX[key];
+  S.sprint.sprintsCompleted++;
+  if(cell.timerMode==='progressive3'){
+    if(S.sprint.idx<cell.timers.length-1)startBreak(5);
+    else{S.sprint.phase='nest';renderFocusPanel();}
+  }else if(cell.timerMode==='singleLoop'){
+    startBreak(5);
+  }else if(cell.timerMode==='incentiveThenTimer'){
+    S.sprint.phase='celebrateIncentive';celebrate();renderFocusPanel();
+  }else if(cell.timerMode==='countdownChallenge'){
+    S.sprint.phase='result';celebrate();renderFocusPanel();
+  }
+}
+function startBreak(minutes){
+  S.sprint.phase='onBreak';
+  const min=minutes||S.sprint.breakActiveMinutes||5;
+  S.sprint.breakActiveMinutes=min;
+  S.sprint.breakTimeLeft=min*60;
+  S.sprint.breakTotal=min*60;
+  S.sprint.breakEndAt=Date.now()+min*60*1000;
+  clearInterval(_sprintInterval);
+  _sprintInterval=setInterval(tickBreak,1000);
+  scheduleSprintAlarm(S.sprint.breakEndAt,breakAlarmFire);
+  requestNotifyPermission();
+  renderFocusPanel();
+}
+function tickBreak(){
+  const left=Math.max(0,Math.round((S.sprint.breakEndAt-Date.now())/1000));
+  S.sprint.breakTimeLeft=left;
+  if(left<=0){
+    breakAlarmFire();
+  }else{
+    renderSprintBox();
+  }
+}
+function breakAlarmFire(){
+  if(S.sprint.phase!=='onBreak')return;
+  clearInterval(_sprintInterval);
+  clearSprintAlarm();
+  S.sprint.breakTimeLeft=0;
+  playNotify();
+  S.sprint.phase='breakDone';
+  renderFocusPanel();
+}
+function skipBreak(){
+  clearInterval(_sprintInterval);
+  clearSprintAlarm();
+  S.sprint.phase='breakDone';
+  renderFocusPanel();
+}
+function toggleStartPause(){
+  const ph=S.sprint.phase;
+  if(ph==='running'){
+    const left=Math.max(0,Math.round((S.sprint.endAt-Date.now())/1000));
+    S.sprint.timeLeft=left;
+    clearInterval(_sprintInterval);
+    clearSprintAlarm();
+    S.sprint.phase='pausedWork';
+    renderSprintBox();
+  }else if(ph==='pausedWork'){
+    S.sprint.phase='running';
+    S.sprint.endAt=Date.now()+S.sprint.timeLeft*1000;
+    clearInterval(_sprintInterval);
+    _sprintInterval=setInterval(tickSprint,1000);
+    scheduleSprintAlarm(S.sprint.endAt,sprintAlarmFire);
+    renderSprintBox();
+  }else if(ph==='onBreak'){
+    const left=Math.max(0,Math.round((S.sprint.breakEndAt-Date.now())/1000));
+    S.sprint.breakTimeLeft=left;
+    clearInterval(_sprintInterval);
+    clearSprintAlarm();
+    S.sprint.phase='pausedBreak';
+    renderSprintBox();
+  }else if(ph==='pausedBreak'){
+    S.sprint.phase='onBreak';
+    S.sprint.breakEndAt=Date.now()+S.sprint.breakTimeLeft*1000;
+    clearInterval(_sprintInterval);
+    _sprintInterval=setInterval(tickBreak,1000);
+    scheduleSprintAlarm(S.sprint.breakEndAt,breakAlarmFire);
+    renderSprintBox();
+  }
+}
+function restartTimer(){
+  const ph=S.sprint.phase;
+  if(ph==='running'||ph==='pausedWork'){
+    runSprintDuration(S.sprint.activeMinutes);
+  }else if(ph==='onBreak'||ph==='pausedBreak'){
+    startBreak(S.sprint.breakActiveMinutes);
+  }
+}
+function sprintKeepGoing(){const cell=STRATEGY_MATRIX[getStrategyCellKey()];S.sprint.idx++;runSprintDuration(cell.timers[S.sprint.idx]);}
+function sprintLoopAgain(){const cell=STRATEGY_MATRIX[getStrategyCellKey()];runSprintDuration(cell.timers[0]);}
+function sprintStopForNow(){S.sprint.phase='idle';S.sprint.running=false;clearInterval(_sprintInterval);clearSprintAlarm();renderFocusPanel();showToast('Good stopping point.');}
+function cancelSprint(){clearInterval(_sprintInterval);clearSprintAlarm();resetSprint();showToast('Sprint stopped, no pressure.');}
+function resetSprint(){
+  S.sprint={mode:null,timers:[],idx:0,timeLeft:0,total:0,endAt:null,running:false,phase:'idle',sprintsCompleted:0,incentiveText:'',taskId:S.sprint.taskId,customNextMinutes:null,activeMinutes:null,breakTimeLeft:0,breakTotal:0,breakEndAt:null,breakActiveMinutes:5};
+  renderFocusPanel();
+}
+function showDopamineNestModal(){
+  const root=document.getElementById('modal-root');
+  celebrate();
+  const reward=S.rewardPool.length?S.rewardPool[Math.floor(Math.random()*S.rewardPool.length)]:'a well earned break';
+  root.innerHTML=`
+    <div class="modal-overlay">
+      <div class="modal-box">
+        <div class="nest-title">Dopamine Nest unlocked</div>
+        <div class="nest-body">Three sprints down. Time to actually rest. Try: <b>${reward}</b></div>
+        <button class="btn-primary" onclick="claimDopamineNest()">Claim and continue</button>
+      </div>
+    </div>`;
+}
+function claimDopamineNest(){
+  document.getElementById('modal-root').innerHTML='';
+  resetSprint();
+}
+
+// ============================================================
+// REWARDS
+// ============================================================
+function checkRewardThreshold(){
+  if(S.rewardProgress>=S.rewardEvery){
+    S.rewardProgress=0;
+    const reward=S.rewardPool.length?S.rewardPool[Math.floor(Math.random()*S.rewardPool.length)]:'a well earned break';
+    setTimeout(()=>showToast('Reward time. You have earned it. Try: '+reward),400);
+  }
+  if(document.getElementById('panel-rewards').classList.contains('active'))renderRewards();
+}
+function updateRewardEvery(v){
+  const n=parseInt(v);S.rewardEvery=n>0?n:3;renderRewards();
+}
+function addRewardItem(){
+  const input=document.getElementById('new-reward-input');
+  const v=input.value.trim();if(!v)return;
+  S.rewardPool.push(v);input.value='';renderRewards();
+}
+function deleteRewardItem(i){S.rewardPool.splice(i,1);renderRewards();}
+function renderRewards(){
+  document.getElementById('reward-every-input').value=S.rewardEvery;
+  document.getElementById('rp-count').textContent=`${S.rewardProgress} / ${S.rewardEvery}`;
+  document.getElementById('rp-fill').style.width=Math.min(100,(S.rewardProgress/S.rewardEvery)*100)+'%';
+  const list=document.getElementById('reward-pool-list');
+  if(!S.rewardPool.length){
+    list.innerHTML=`<div class="empty-state" style="padding:16px">No rewards yet. Add a few small incentives below.</div>`;
+    return;
+  }
+  list.innerHTML=S.rewardPool.map((r,i)=>`
+    <div class="reward-item"><span class="ri-text">${r}</span><button class="btn-sm danger" onclick="deleteRewardItem(${i})">Remove</button></div>`).join('');
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function renderSettings(){
+  renderThemeGrid();
+}
+function resetAllData(){
+  if(!confirm('Reset all quests and reward progress? This cannot be undone.'))return;
+  S.tasks=[];S.tasksDoneToday=0;S.rewardProgress=0;S.editing=null;
+  resetSprint();
+  document.getElementById('s-done').textContent=0;
+  showToast('Data reset.');
+  renderQuestList();
+}
+
+// ============================================================
+// SAFE STORAGE (falls back to in-memory if localStorage is blocked)
+// ============================================================
+function _storage(){
+  try{const k='__quest_test__';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage;}
+  catch(e){
+    if(!window.__questMemStore)window.__questMemStore={};
+    return{
+      getItem:k=>Object.prototype.hasOwnProperty.call(window.__questMemStore,k)?window.__questMemStore[k]:null,
+      setItem:(k,v)=>{window.__questMemStore[k]=String(v);},
+      removeItem:k=>{delete window.__questMemStore[k];},
+    };
+  }
+}
+const _store=_storage();
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+function hasCheckedInToday(){
+  return _store.getItem('quest_last_checkin_date')===todayKey();
+}
+function markCheckedInToday(){
+  _store.setItem('quest_last_checkin_date',todayKey());
+}
+
+// ============================================================
+// ONBOARDING: welcome modal, then sidebar spotlight tour (first visit only)
+// ============================================================
+const TOUR_STEPS=[
+  {nav:'nav-quests',page:'quests',eyebrow:'Guide 1 of 4',h:'Your Quests',w:'Your task log, brain dump everything here.',btn:'Next'},
+  {nav:'nav-checkin',page:'checkin',eyebrow:'Guide 2 of 4',h:'Strategy HQ',w:'A quick check-in on your energy and focus, used to build a strategy.',btn:'Next'},
+  {nav:'nav-focus',page:'focus',eyebrow:'Guide 3 of 4',h:'The Focus Arena',w:'Your dedicated nook, with resources, a focus timer, and music.',btn:'Next'},
+  {nav:'nav-rewards',page:'rewards',eyebrow:'Guide 4 of 4',h:'Rewards!',w:'Customized rewards, snacks, walks, naps, unlocked by finishing quests.',btn:"I'm ready, let's quest"},
+];
+let tourIdx=0;
+function positionSidebarTip(navEl,tip){
+  if(!navEl||!tip)return;
+  const rect=navEl.getBoundingClientRect();
+  tip.style.top=Math.max(10,rect.top-4)+'px';
+  tip.style.left=(rect.right+42)+'px';
+}
+function showWelcome(){
+  document.getElementById('onboard-overlay').style.display='flex';
+}
+function closeWelcome(){
+  document.getElementById('onboard-overlay').style.display='none';
+  startTour();
+}
+function startTour(){
+  S.tourActive=true;
+  tourIdx=0;
+  document.getElementById('checkin-helper').style.display='none';
+  renderTourStep();
+}
+function renderTourStep(){
+  const step=TOUR_STEPS[tourIdx];
+  navTo(step.page,{skipGate:true});
+  const navEl=document.getElementById(step.nav);
+  const tip=document.getElementById('tour-spotlight');
+  document.getElementById('tour-eyebrow').textContent=step.eyebrow;
+  document.getElementById('tour-h').textContent=step.h;
+  document.getElementById('tour-p').textContent=step.w;
+  document.getElementById('tour-btn').textContent=step.btn;
+  positionSidebarTip(navEl,tip);
+  tip.style.display='block';
+}
+function tourNext(){
+  tourIdx++;
+  if(tourIdx>=TOUR_STEPS.length){finishTour();return;}
+  renderTourStep();
+}
+function skipTour(){finishTour();}
+function finishTour(){
+  document.getElementById('tour-spotlight').style.display='none';
+  S.tourActive=false;
+  navTo('quests');
+}
+
+// Sticky check-in helper: becomes eligible once the first quest is written,
+// stays up until check-in is locked in or dismissed, capped to once per day.
+function updateCheckinHelper(){
+  const tip=document.getElementById('checkin-helper');
+  if(!tip)return;
+  if(!S.checkinHelperEligible||S.checkin.locked||S.checkinNudgeDismissed||S.tourActive||hasCheckedInToday()){tip.style.display='none';return;}
+  const checkinPanel=document.getElementById('panel-checkin');
+  if(checkinPanel&&checkinPanel.classList.contains('active')){tip.style.display='none';return;}
+  const navEl=document.getElementById('nav-checkin');
+  if(!navEl||!navEl.offsetParent){tip.style.display='none';return;}
+  positionSidebarTip(navEl,tip);
+  tip.style.display='block';
+}
+function dismissCheckinHelper(){
+  S.checkinNudgeDismissed=true;
+  updateCheckinHelper();
+}
+window.addEventListener('resize',()=>{
+  if(S.tourActive){const step=TOUR_STEPS[tourIdx];positionSidebarTip(document.getElementById(step.nav),document.getElementById('tour-spotlight'));}
+  updateCheckinHelper();
+});
+
+// ============================================================
+// BACKGROUND TAB RELIABILITY
+// ============================================================
+// Timers always compute remaining time from an absolute end timestamp, so
+// they never drift. The actual alarm/chime is driven by a setTimeout aimed
+// at that end timestamp (see scheduleSprintAlarm), because background tabs
+// throttle repeating setInterval ticks hard but still fire a single
+// setTimeout close to on-time — so the sound now goes off on its own even
+// while this tab is in the background. This visibilitychange handler is
+// just a safety net: if a timeout ever got delayed by a fully suspended
+// (e.g. minimized/OS-throttled) tab, it forces an immediate re-check the
+// moment the tab regains focus so the chime still fires right away.
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(S.sprint.phase==='running')tickSprint();
+  else if(S.sprint.phase==='onBreak')tickBreak();
+});
+
+// ============================================================
+// INIT
+// ============================================================
+function init(){
+  navTo('quests');
+  renderSettings();
+  const seenTour=_store.getItem('quest_tour_seen');
+  if(!seenTour){
+    setTimeout(()=>{showWelcome();_store.setItem('quest_tour_seen','1');},500);
+  }
+}
+init();
+</script>
+</body>
+</html>
